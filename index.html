@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 安全：只允許載入本站自己的 JS/CSS，禁止把資料送到任何外部網址 -->
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<title>CopyBox</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Crect x='9' y='7' width='14' height='18' rx='2' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="top">
+  <h1 class="logo">
+    <span class="dots" aria-hidden="true"><i class="d-red"></i><i class="d-yellow"></i><i class="d-green"></i></span>
+    <span class="name">copybox</span><span class="cursor" aria-hidden="true"></span>
+  </h1>
+  <input id="search" type="search" placeholder="搜尋　/ 聚焦　Enter 複製第一筆" autocomplete="off">
+  <div class="actions">
+    <button id="btn-new" class="green" title="快捷鍵 N">+ 新增</button>
+    <button id="btn-export" class="yellow" title="下載備份檔">匯出</button>
+    <button id="btn-import" class="cyan" title="從備份檔還原">匯入</button>
+    <input id="file-import" type="file" accept="application/json,.json" hidden>
+  </div>
+</header>
+
+<nav id="cats" class="cats" aria-label="分類"></nav>
+
+<main>
+  <div id="list" class="list"></div>
+  <p id="empty" class="empty" hidden></p>
+</main>
+
+<!-- 放大檢視 -->
+<dialog id="viewer" class="viewer">
+  <div class="v-head">
+    <div>
+      <h2 id="v-title"></h2>
+      <div id="v-meta" class="v-meta"></div>
+    </div>
+    <button type="button" id="v-close" class="ghost" aria-label="關閉">關閉</button>
+  </div>
+  <div id="v-blocks" class="v-blocks"></div>
+  <div class="v-foot">
+    <button type="button" id="v-pin" class="magenta"></button>
+    <span class="spacer"></span>
+    <button type="button" id="v-delete" class="red">刪除</button>
+    <button type="button" id="v-edit" class="yellow">編輯</button>
+  </div>
+</dialog>
+
+<!-- 新增 / 編輯 -->
+<dialog id="editor" class="editor">
+  <form id="editor-form" method="dialog">
+    <h2 id="editor-title">新增</h2>
+    <div class="two">
+      <label>標題
+        <input id="f-title" required maxlength="200" placeholder="例如：我家地址">
+      </label>
+      <label>分類
+        <input id="f-cat" list="cat-options" maxlength="50" placeholder="例如：個人資料">
+        <datalist id="cat-options"></datalist>
+      </label>
+    </div>
+    <div id="f-blocks" class="f-blocks"></div>
+    <button type="button" id="btn-add-block" class="add-block">＋ 新增複製區塊</button>
+    <div class="row">
+      <span class="hint">Ctrl + Enter 儲存</span>
+      <button type="button" id="btn-cancel">取消</button>
+      <button type="submit" class="green">儲存</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
