@@ -28,7 +28,8 @@ const els = {
   toast: $('#toast'),
 };
 
-let state = load();
+// 注意：等所有函式和常數都定義好之後，才在檔案最下面讀取資料
+let state = { items: [] };
 const ui = { cat: ALL, q: '', editingId: null, viewingId: null };
 
 /* ---------- 資料 ---------- */
@@ -83,15 +84,28 @@ function cleanItem(raw) {
   };
 }
 
+// 讀取失敗時絕對不能拿範例資料蓋掉原本的資料：先把原始內容另存一份備份
+let loadFailed = false;
 function load() {
+  let raw = null;
   try {
-    const raw = localStorage.getItem(STORE_KEY);
-    if (raw) {
-      const data = JSON.parse(raw);
-      if (data && Array.isArray(data.items)) return { items: data.items.map(cleanItem).filter(Boolean) };
-    }
-  } catch (e) { /* 資料壞掉就重新開始 */ }
-  return { items: seed() };
+    raw = localStorage.getItem(STORE_KEY);
+  } catch (e) {
+    loadFailed = true;
+    return { items: [] };
+  }
+  if (raw == null) return { items: seed() }; // 第一次使用才放範例
+  try {
+    const data = JSON.parse(raw);
+    const list = Array.isArray(data) ? data : data && data.items;
+    if (!Array.isArray(list)) throw new Error('bad format');
+    loadFailed = false;
+    return { items: list.map(cleanItem).filter(Boolean) };
+  } catch (e) {
+    loadFailed = true;
+    try { localStorage.setItem(`${STORE_KEY}.backup.${Date.now()}`, raw); } catch (_) { /* ignore */ }
+    return { items: [] };
+  }
 }
 
 function save() {
@@ -457,5 +471,10 @@ document.addEventListener('keydown', (e) => {
   else if (e.key === 'n' || e.key === 'N') { e.preventDefault(); openEditor(); }
 });
 
-save();
+/* ---------- 啟動 ---------- */
+
+state = load();
 render();
+if (loadFailed) toast('讀取資料失敗，原始資料已另存備份，請告訴開發者');
+// 請瀏覽器盡量不要在空間不足時自動清掉這個網站的資料
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
